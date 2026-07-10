@@ -50,18 +50,18 @@ public class ImageGenerationService
             },
             parameters = new
             {
-                enable_interleave = true
+                size = "1024*1024",
+                n = 1
             }
         };
 
         var json = JsonSerializer.Serialize(payload);
 
         var submitRequest = new HttpRequestMessage(HttpMethod.Post,
-            $"{baseUrl}/services/aigc/image-generation/generation")
+            $"{baseUrl}/services/aigc/multimodal-generation/generation")
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json")
         };
-        submitRequest.Headers.Add("X-DashScope-Async", "enable");
         submitRequest.Headers.Add("Authorization", $"Bearer {apiKey}");
 
         var submitResponse = await _httpClient.SendAsync(submitRequest, cancellationToken);
@@ -70,103 +70,34 @@ public class ImageGenerationService
         if (!submitResponse.IsSuccessStatusCode)
         {
             throw new Exception(
-                $"DashScope submit failed ({submitResponse.StatusCode}): {submitBody}");
+                $"DashScope request failed ({submitResponse.StatusCode}): {submitBody}");
         }
 
         using var submitDoc = JsonDocument.Parse(submitBody);
-        var taskId = submitDoc.RootElement
-            .GetProperty("output")
-            .GetProperty("task_id")
-            .GetString();
+        var output = submitDoc.RootElement.GetProperty("output");
 
-        _logger.LogInformation("[DashScope] Task submitted: {TaskId}", taskId);
-
-        var taskUrl = $"{baseUrl}/tasks/{taskId}";
-        var maxAttempts = 120;
-        var delay = TimeSpan.FromSeconds(5);
-
-// Additional retries when DashScope reports SUCCEEDED but no image yet
-        var succeededWithoutImageRetries = 0;
-        const int maxSucceededWithoutImageRetries = 3;
-
-        for (int i = 0; i < maxAttempts; i++)
+        if (output.TryGetProperty("choices", out var choices) && choices.GetArrayLength() > 0)
         {
-            await Task.Delay(delay, cancellationToken);
+            var contentItems = choices[0]
+                .GetProperty("message")
+                .GetProperty("content");
 
-            var pollRequest = new HttpRequestMessage(HttpMethod.Get, taskUrl);
-            pollRequest.Headers.Add("Authorization", $"Bearer {apiKey}");
-            var pollResponse = await _httpClient.SendAsync(pollRequest, cancellationToken);
-            var pollBody = await pollResponse.Content.ReadAsStringAsync(cancellationToken);
-
-            using var pollDoc = JsonDocument.Parse(pollBody);
-            var output = pollDoc.RootElement.GetProperty("output");
-
-            var status = output.TryGetProperty("task_status", out var statusProp)
-                ? statusProp.GetString() ?? ""
-                : "";
-
-            _logger.LogInformation("[DashScope] Status: {Status} (attempt {Attempt})", status, i + 1);
-
-            if (status == "FAILED")
+            foreach (var item in contentItems.EnumerateArray())
             {
-                var message = output.TryGetProperty("message", out var msgProp)
-                    ? msgProp.GetString() ?? "Unknown error"
-                    : "Unknown error";
+                var imageUrl = TryGetImageFromContentItem(item);
 
-                throw new Exception($"DashScope generation failed: {message}");
-            }
+                if (!string.IsNullOrWhiteSpace(imageUrl))
+                {
+                    _logger.LogInformation("[DashScope] Image URL: {ImageUrl}", imageUrl);
 
-           if (status == "SUCCEEDED")
-{
-    bool finished = output.TryGetProperty("finished", out var finishedProp)
-        && finishedProp.ValueKind == JsonValueKind.True;
-
-    if (output.TryGetProperty("choices", out var choices)
-        && choices.GetArrayLength() > 0)
-    {
-        var contentItems = choices[0]
-            .GetProperty("message")
-            .GetProperty("content");
-
-        foreach (var item in contentItems.EnumerateArray())
-        {
-            var imageUrl = TryGetImageFromContentItem(item);
-
-            if (!string.IsNullOrWhiteSpace(imageUrl))
-            {
-                _logger.LogInformation("[DashScope] Image URL: {ImageUrl}", imageUrl);
-
-                var result =
-                    await _cloudinaryService.UploadImageWithLogo(imageUrl);
-
-                return result;
+                    var result = await _cloudinaryService.UploadImageWithLogo(imageUrl);
+                    return result;
+                }
             }
         }
-    }
 
-    // DashScope sometimes returns SUCCEEDED before the image is available.
-    if (!finished &&
-        succeededWithoutImageRetries < maxSucceededWithoutImageRetries)
-    {
-        succeededWithoutImageRetries++;
-
-        _logger.LogWarning(
-            "[DashScope] SUCCEEDED but image not ready yet. Retry {SucceededWithoutImageRetries}/{MaxSucceededWithoutImageRetries}",
-            succeededWithoutImageRetries, maxSucceededWithoutImageRetries);
-
-        continue;
-    }
-
-    _logger.LogError("[DashScope] SUCCEEDED but no image found after retries. Poll body: {PollBody}", pollBody);
-
-    throw new Exception(
-        "DashScope completed but did not return an image.");
-}
-
-            // Not finished yet — keep polling
-        }
-
-        throw new Exception("DashScope task timed out after 10 minutes");
+        _logger.LogError("[DashScope] Generation succeeded but no image found. Response body: {ResponseBody}", submitBody);
+        throw new Exception("DashScope completed but did not return an image.");
     }
 
     private string? TryGetImageFromContentItem(JsonElement item)
