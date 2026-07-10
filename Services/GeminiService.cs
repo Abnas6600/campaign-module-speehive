@@ -132,7 +132,7 @@ Poster Requirements:
 - Photorealistic.
 - Vibrant but controlled colours.
 
-Keep approximately the upper-right 12 to 15% of the poster as a clean, uncluttered negative space (such as a smooth dark gradient, out-of-focus background, or soft dark vignette) with no main subjects.
+Keep approximately the upper-right 12 to 15% of the poster as a clean, uncluttered negative space (such as a smooth dark gradient, out-of-focus background, or soft dark vignette) with no main subjects, Leave blank space, Maintain a naturally uncluttered upper-right background with smooth gradients and minimal visual elements suitable for later placement of branding. Do not create boxes, frames, labels, cards, placeholders, or empty panels. .
 
 CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Instead, describe the top-right corner visually as ""clean empty negative space"", ""smooth gradient transition"", or ""unobstructed background"".
 
