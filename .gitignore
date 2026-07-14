@@ -6,3 +6,4 @@ appsettings.*.local.json
 .vs/
 *.csproj.user
 launchSettings.json
+.env
