@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  campaignservice:
+    container_name: campaignservice
+    build: .
+    restart: unless-stopped
+    ports:
+      - "5057:8085"
+    environment:
+      - ConnectionStrings__DefaultConnection=${ConnectionStrings__DefaultConnection}
+      - Gemini__ApiKey=${Gemini__ApiKey}
+      - Gemini__DailyTokenBudget=${Gemini__DailyTokenBudget}
+      - DashScope__ApiKey=${DashScope__ApiKey}
+      - Cloudinary__CloudName=${Cloudinary__CloudName}
+      - Cloudinary__ApiKey=${Cloudinary__ApiKey}
+      - Cloudinary__ApiSecret=${Cloudinary__ApiSecret}
+      - ASPNETCORE_ENVIRONMENT=Production
