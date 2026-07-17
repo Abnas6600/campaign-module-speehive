@@ -50,7 +50,7 @@ public class ImageGenerationService
             },
             parameters = new
             {
-                size = "1024*1024",
+                size = "1080*1350",
                 n = 1
             }
         };

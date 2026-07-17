@@ -119,7 +119,7 @@ Maximum 10 words.
 
 IMAGE PROMPT
 
-Generate a detailed prompt for a premium 1080x1080 social media poster.
+Generate a detailed prompt for a premium 1080x1350 social media poster.
 
 Randomly choose ONE layout: Bold Typography, Magazine Cover, Split Diagonal, Center Stage, Gradient Overlay, Dark Cinematic, Minimal Luxury or Creative Collage.
 
@@ -132,9 +132,9 @@ Poster Requirements:
 - Photorealistic.
 - Vibrant but controlled colours.
 
-Keep approximately the upper-right 12 to 15% of the poster as a clean, uncluttered negative space (such as a smooth dark gradient, out-of-focus background, or soft dark vignette) with no main subjects, Leave blank space, Maintain a naturally uncluttered upper-right background with smooth gradients and minimal visual elements suitable for later placement of branding. Do not create boxes, frames, labels, cards, placeholders, or empty panels. .
+Keep the top-center area of the poster (centered horizontally, 100px from top, 179px wide by 172px high) and all 100px margins as a clean, completely empty, uncluttered negative space with no subjects, text, or details, allowing a logo to be cleanly placed there without any overlapping elements. Do not create boxes, frames, labels, cards, placeholders, or empty panels.
 
-CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Instead, describe the top-right corner visually as ""clean empty negative space"", ""smooth gradient transition"", or ""unobstructed background"".
+CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Instead, describe the top-center area visually as ""clean empty negative space in the upper middle area"", ""smooth centered gradient transition at the top"", or ""unobstructed central top background"".
 
 Maintain generous margins around every edge.
 
@@ -145,34 +145,15 @@ All text in the poster should be correctly spelled.
 Visible Text:
 
 Title: ""{title}""
-Location: 📍 {location}
-Date: {formattedDate}
-
-TIME RULES
-
-Show time ONLY for Conference, Workshop, Seminar, Training, Meeting, Summit and Performance.
-
-Never show time for Festival, Celebration, Community Event, Exhibition, Campaign, Hackathon, Awareness Event or Holiday Celebration.
-
 Generate ONE premium event tagline (maximum 8 words).
-
-Generate ONE subtle branding line such as:
-Powered by Speehive
-Hosted by Speehive
-Presented by Speehive
-Organized by Speehive
-A Speehive Initiative
-Engineering Tomorrow
-Innovating Together
+Do not include any other text overlays (no date, no time, no location, and no branding lines such as ""Powered by Speehive"").
 
 The event title should occupy no more than 30% of the poster height.
 
 Use a clear typography hierarchy:
 
-• Large title
-• Medium tagline
-• Small event details
-• Small branding line
+• Large title (placed below the top-center logo area in the upper-middle area of the poster, centered horizontally)
+• Medium tagline (placed at the bottom-center area of the poster, centered horizontally)
 
 Leave sufficient space between text sections for a clean, premium corporate appearance.
 
@@ -359,7 +340,7 @@ Maximum 10 words.
 
 IMAGE PROMPT
 
-Generate a detailed prompt for a premium 1080x1080 social media poster.
+Generate a detailed prompt for a premium 1080x1350 social media poster.
 
 Randomly choose ONE layout: Bold Typography, Magazine Cover, Split Diagonal, Center Stage, Gradient Overlay, Dark Cinematic, Minimal Luxury or Creative Collage.
 
@@ -372,9 +353,9 @@ Poster Requirements:
 - Photorealistic.
 - Vibrant but controlled colours.
 
-Keep approximately the upper-right 12 to 15% of the poster as a clean, uncluttered negative space (such as a smooth dark gradient, out-of-focus background, or soft dark vignette) with no main subjects.
+Keep the top-center area of the poster (centered horizontally, 100px from top, 179px wide by 172px high) and all 100px margins as a clean, completely empty, uncluttered negative space with no subjects, text, or details, allowing a logo to be cleanly placed there without any overlapping elements. Do not create boxes, frames, labels, cards, placeholders, or empty panels.
 
-CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Instead, describe the top-right corner visually as ""clean empty negative space"", ""smooth gradient transition"", or ""unobstructed background"".
+CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Instead, describe the top-center area visually as ""clean empty negative space in the upper middle area"", ""smooth centered gradient transition at the top"", or ""unobstructed central top background"".
 
 Maintain generous margins around every edge.
 
@@ -383,25 +364,8 @@ Never overlap text with images.
 Visible Text:
 
 Title: ""{title}""
-Location: 📍 {location}
-Date: {formattedDate}
-
-TIME RULES
-
-Show time ONLY for Conference, Workshop, Seminar, Training, Meeting, Summit and Performance.
-
-Never show time for Festival, Celebration, Community Event, Exhibition, Campaign, Hackathon, Awareness Event or Holiday Celebration.
-
 Generate ONE premium event tagline (maximum 8 words).
-
-Generate ONE subtle branding line such as:
-Powered by Speehive
-Hosted by Speehive
-Presented by Speehive
-Organized by Speehive
-A Speehive Initiative
-Engineering Tomorrow
-Innovating Together
+Do not include any other text overlays (no date, no time, no location, and no branding lines such as ""Powered by Speehive"").
 
 VISUAL STYLE
 

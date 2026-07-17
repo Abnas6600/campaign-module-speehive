@@ -33,9 +33,9 @@ public class CloudinaryService
             Format = "png",
             Transformation = new Transformation()
                 .Overlay(new Layer().PublicId(_logoPublicId))
-                .Gravity("north_east")
-                .X(20).Y(20)
-                .Width("0.15").Flags("layer_apply")
+                .Gravity("north")
+                .X(0).Y(100)
+                .Width(179).Height(62).Crop("fit").Flags("layer_apply")
         };
 
         var uploadResult = await _cloudinary.UploadAsync(uploadParams);
