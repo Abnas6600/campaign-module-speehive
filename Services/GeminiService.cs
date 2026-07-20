@@ -353,7 +353,7 @@ Poster Requirements:
 - Photorealistic.
 - Vibrant but controlled colours.
 
-Keep the top-center area of the poster (centered horizontally, 100px from top, 179px wide by 172px high) and all 100px margins as a clean, completely empty, uncluttered negative space with no subjects, text, or details, allowing a logo to be cleanly placed there without any overlapping elements. Do not create boxes, frames, labels, cards, placeholders, or empty panels.
+Keep the top-center area of the poster (centered horizontally, 100px from top, 190px wide by 70px high) and all 100px margins as a clean, completely empty, uncluttered negative space with no subjects, text, or details, allowing a logo to be cleanly placed there without any overlapping elements. Do not create boxes, frames, labels, cards, placeholders, or empty panels, also donot include logo measurements on the generated image.
 
 CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Instead, describe the top-center area visually as ""clean empty negative space in the upper middle area"", ""smooth centered gradient transition at the top"", or ""unobstructed central top background"".
 
@@ -395,6 +395,7 @@ No cropped text.
 No empty borders.
 No AI artifacts.
 No logo in reserved area.
+No logo measurements print on the generated image.
 Poster must be completely rendered edge-to-edge.
 
 OUTPUT FORMAT
