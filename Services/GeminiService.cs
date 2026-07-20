@@ -470,7 +470,7 @@ No explanation. No extra text. Only the JSON code block.
 
         for (int attempt = 1; attempt <= MaxRetries; attempt++)
         {
-            var request = new HttpRequestMessage(HttpMethod.Post, "v1/models/gemini-2.5-flash:generateContent")
+            var request = new HttpRequestMessage(HttpMethod.Post, "v1/models/gemini-3.1-flash-lite:generateContent")
             {
                 Content = new StringContent(json, Encoding.UTF8, "application/json")
             };

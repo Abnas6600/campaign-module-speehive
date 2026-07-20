@@ -35,7 +35,7 @@ public class CloudinaryService
                 .Overlay(new Layer().PublicId(_logoPublicId))
                 .Gravity("north")
                 .X(0).Y(100)
-                .Width(190).Height(70).Crop("fit").Flags("layer_apply")
+                .Width(210).Height(90).Crop("fit").Flags("layer_apply")
         };
 
         var uploadResult = await _cloudinary.UploadAsync(uploadParams);
