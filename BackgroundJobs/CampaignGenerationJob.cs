@@ -129,6 +129,16 @@ public class CampaignGenerationJob : BackgroundService
                         catch (Exception ex)
                         {
                             _logger.LogError(ex, "[ImageGen] Failed for campaign {CampaignId}", campaign.CampaignId);
+
+                            if (IsDataInspectionOrFreeQuotaError(ex))
+                            {
+                                _logger.LogWarning("[ImageGen] Permanent failure (Data Inspection or Free Tier Quota Exhausted) for campaign {CampaignId}. Setting status to 'Generated'.", campaign.CampaignId);
+                                campaign.Status = "Generated";
+                            }
+                            else
+                            {
+                                _logger.LogInformation("[ImageGen] Temporary or rate-limit error for campaign {CampaignId}. Status remains 'Draft' for retry.", campaign.CampaignId);
+                            }
                         }
                     }
 
@@ -146,5 +156,40 @@ public class CampaignGenerationJob : BackgroundService
         {
             _lock.Release();
         }
+    }
+
+    private static bool IsDataInspectionOrFreeQuotaError(Exception ex)
+    {
+        if (ex == null || string.IsNullOrWhiteSpace(ex.Message))
+            return false;
+
+        var msg = ex.Message;
+
+        // 1. Data Inspection (Green Net) failure -> Non-retryable
+        if (msg.Contains("DataInspectionFailed", StringComparison.OrdinalIgnoreCase) ||
+            msg.Contains("Green net check failed", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        // 2. EXCLUDE temporary Rate Limits (e.g. per-minute throttling) -> Retryable (leave as Draft)
+        if (msg.Contains("RateLimitExceeded", StringComparison.OrdinalIgnoreCase) ||
+            msg.Contains("Throttling", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        // 3. Permanent Free Tier Quota Exhausted / Balance Depleted -> Non-retryable (mark as Generated)
+        if (msg.Contains("QuotaExceeded", StringComparison.OrdinalIgnoreCase) ||
+            msg.Contains("free quota", StringComparison.OrdinalIgnoreCase) ||
+            msg.Contains("free tier", StringComparison.OrdinalIgnoreCase) ||
+            msg.Contains("Arrears", StringComparison.OrdinalIgnoreCase) ||
+            msg.Contains("AccountOutofCredit", StringComparison.OrdinalIgnoreCase) ||
+            msg.Contains("BalanceNotEnough", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        return false;
     }
 }

@@ -132,9 +132,21 @@ Poster Requirements:
 - Photorealistic.
 - Vibrant but controlled colours.
 
-Keep the top-center area of the poster (centered horizontally, 100px from top, 179px wide by 172px high) and all 100px margins as a clean, completely empty, uncluttered negative space with no subjects, text, or details, allowing a logo to be cleanly placed there without any overlapping elements. Do not create boxes, frames, labels, cards, placeholders, or empty panels.
+Keep the top-center area of the poster (centered horizontally, 100px from top, 210px wide by 90px high) and all 100px margins as a clean, completely empty, uncluttered negative space with no subjects, text, or details, allowing a logo to be cleanly placed there without any overlapping elements. Do not create boxes, frames, labels, cards, placeholders, or empty panels.
 
 CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Instead, describe the top-center area visually as ""clean empty negative space in the upper middle area"", ""smooth centered gradient transition at the top"", or ""unobstructed central top background"".
+
+MUST-INCLUDE IN IMAGE PROMPT STRUCTURE:
+The output ""imagePrompt"" MUST start with ""A premium 1080x1350 social media poster designed with a [Selected Layout] layout..."" and MUST explicitly specify:
+1. Poster resolution (""1080x1350"").
+2. Selected layout name.
+3. Clean empty negative space in upper middle described naturally (""clean, smooth, unobstructed top background with soft ambient glow and no subjects"").
+4. Generous margins around all edges.
+5. Large Title placed exactly in the center of the poster composition.
+6. Medium Tagline placed at the bottom-center area of the poster.
+
+EXAMPLE OF EXPECTED IMAGE PROMPT FORMAT:
+""A premium 1080x1350 social media poster designed with a Gradient Overlay layout, featuring award-winning corporate advertisement quality, crisp typography, balanced layout, high readability, and premium cinematic lighting. The composition is photorealistic with vibrant yet controlled colors, creating an immersive and visually rich background that tells the story of the event. A strong hero visual depicts a detailed midground and background layer. The poster maintains generous margins around all edges. The upper-middle top background features a clean, smooth, unobstructed out-of-focus background with soft ambient glow and no foreground subjects or visual details. The typography is clear and hierarchical. The title is large, placed exactly in the center of the poster composition, centered horizontally, occupying no more than 30% of the poster height. The tagline is medium-sized, placed at the bottom-center area of the poster, centered horizontally. All text is correctly spelled and does not overlap any visual elements.""
 
 Maintain generous margins around every edge.
 
@@ -152,34 +164,35 @@ The event title should occupy no more than 30% of the poster height.
 
 Use a clear typography hierarchy:
 
-• Large title (placed below the top-center logo area in the upper-middle area of the poster, centered horizontally)
+• Large title (placed exactly in the center of the poster composition, centered horizontally)
 • Medium tagline (placed at the bottom-center area of the poster, centered horizontally)
 
 Leave sufficient space between text sections for a clean, premium corporate appearance.
 
-VISUAL STYLE
+VISUAL STYLE & DYNAMIC EVENT ANCHOR SYNTHESIS (CRITICAL)
 
-VISUAL STYLE
+The background and visual elements MUST strictly match the specific event context (Title, Description, Event Type).
 
-The background and visual elements must always match the event context.
+DYNAMIC VISUAL ANCHOR GENERATION:
+For ANY given event (whether a festival, national day, holiday, tech conference, hackathon, workshop, product launch, or corporate milestone):
 
-Generate a visually rich, creative and premium background that tells the story of the event instead of using plain gradients or empty spaces.
+1. DYNAMIC ANCHOR EXTRACTION:
+- You MUST analyze the event Title, Description, Location, and Event Type, and dynamically infer 2 to 4 iconic, signature visual anchor elements, symbols, colors, and decorations that uniquely define THAT specific event in real-life culture, tradition, or industry.
+- Do NOT rely on a fixed list of words. Dynamically synthesize terms appropriate for the exact event:
+  • For cultural festivals/holidays: Dynamically identify their unique traditional decorations, iconic lighting, festive symbols, and cultural color harmonies (e.g. lit clay diyas & rangoli for Diwali; pookkalam & nilavilakku for Onam; flags & tricolor lighting for Independence Day; crescent moon & lanterns for Eid; pine garlands & fairy lights for Christmas; colorful powders for Holi; etc.).
+  • For tech, AI, or software events: Dynamically identify its technology signatures (e.g. glowing digital data streams, holographic AI nodes, server arrays, glass dashboards).
+  • For conferences, workshops, or seminars: Dynamically identify its presentation setting (e.g. keynote presentation stage, illuminated podium, digital backdrop, engaged audience).
+  • For any other event (e.g. Earth Day, Women's Day, Hackathon, Jubilee, Sports): Dynamically identify the iconic visual symbols, colors, and props representing that exact event theme.
 
-Examples:
+2. MANDATORY ANCHOR INJECTION:
+- You MUST explicitly include these dynamically synthesized signature visual anchor words directly inside the generated ""imagePrompt"" string.
 
-• Technology / AI – futuristic digital environment, AI interfaces, holograms, data visualization, innovation labs, modern workspaces.
+3. STRICT ZERO-CROSS-CONTAMINATION RULE:
+- ONLY inject visual anchors that strictly belong to the specific event being processed.
+- NEVER borrow or mix decorative props from unrelated events (e.g. NEVER use pookkalam or diyas for Independence Day; NEVER use Christmas trees for Diwali; NEVER use server racks for a food festival). Every single element in the generated ""imagePrompt"" MUST strictly belong to the specific event.
 
-• Conference / Workshop / Seminar – keynote speaker, audience, presentation stage, networking, modern conference hall.
-
-• Festival / Celebration – culturally appropriate decorations, lighting, traditional elements, celebrations, employees or community enjoying the event.
-
-• Food – premium food photography, warm ambience, elegant presentation.
-
-• Healthcare – modern healthcare environment, medical professionals, trust and care.
-
-• Education – learning spaces, students, innovation, technology-enabled classrooms.
-
-• Networking – professionals collaborating, modern office, business interactions.
+4. WORKSPACE & BRAND BALANCE:
+- For corporate, internal, festival, or national events taking place at Speehive, set the scene inside a modern, high-tech software company office / atrium festively decorated with the dynamically extracted event anchor elements and warm, luminous, celebratory lighting.
 
 The poster should have a strong hero visual, layered composition, cinematic lighting and realistic depth while maintaining a clean layout for readability.
 
@@ -353,9 +366,21 @@ Poster Requirements:
 - Photorealistic.
 - Vibrant but controlled colours.
 
-Keep the top-center area of the poster (centered horizontally, 100px from top, 190px wide by 70px high) and all 100px margins as a clean, completely empty, uncluttered negative space with no subjects, text, or details, allowing a logo to be cleanly placed there without any overlapping elements. Do not create boxes, frames, labels, cards, placeholders, or empty panels, also donot include logo measurements on the generated image.
+Keep the top-center area of the poster (centered horizontally, 100px from top, 210px wide by 90px high) and all 100px margins as a clean, completely empty, uncluttered negative space with no subjects, text, or details, allowing a logo to be cleanly placed there without any overlapping elements. Do not create boxes, frames, labels, cards, placeholders, or empty panels, also donot include logo measurements on the generated image.
 
 CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Instead, describe the top-center area visually as ""clean empty negative space in the upper middle area"", ""smooth centered gradient transition at the top"", or ""unobstructed central top background"".
+
+MUST-INCLUDE IN IMAGE PROMPT STRUCTURE:
+The output ""imagePrompt"" MUST start with ""A premium 1080x1350 social media poster designed with a [Selected Layout] layout..."" and MUST explicitly specify:
+1. Poster resolution (""1080x1350"").
+2. Selected layout name.
+3. Clean empty negative space in upper middle described naturally (""clean, smooth, unobstructed top background with soft ambient glow and no subjects"").
+4. Generous margins around all edges.
+5. Large Title placed exactly in the center of the poster composition.
+6. Medium Tagline placed at the bottom-center area of the poster.
+
+EXAMPLE OF EXPECTED IMAGE PROMPT FORMAT:
+""A premium 1080x1350 social media poster designed with a Gradient Overlay layout, featuring award-winning corporate advertisement quality, crisp typography, balanced layout, high readability, and premium cinematic lighting. The composition is photorealistic with vibrant yet controlled colors, creating an immersive and visually rich background that tells the story of the event. A strong hero visual depicts a detailed midground and background layer. The poster maintains generous margins around all edges. The upper-middle top background features a clean, smooth, unobstructed out-of-focus background with soft ambient glow and no foreground subjects or visual details. The typography is clear and hierarchical. The title is large, placed exactly in the center of the poster composition, centered horizontally, occupying no more than 30% of the poster height. The tagline is medium-sized, placed at the bottom-center area of the poster, centered horizontally. All text is correctly spelled and does not overlap any visual elements.""
 
 Maintain generous margins around every edge.
 
@@ -367,16 +392,30 @@ Title: ""{title}""
 Generate ONE premium event tagline (maximum 8 words).
 Do not include any other text overlays (no date, no time, no location, and no branding lines such as ""Powered by Speehive"").
 
-VISUAL STYLE
+VISUAL STYLE & DYNAMIC EVENT ANCHOR SYNTHESIS (CRITICAL)
 
-Technology: Futuristic, AI, Glassmorphism, Digital, Blue, Minimal.
-Corporate: Luxury, Elegant, Professional.
-Festival: Corporate celebration with tasteful festive elements while preserving Speehive's technology-focused brand identity.
-Healthcare: Clean and trustworthy.
-Education: Innovation and learning.
-Networking: Business professionals and collaboration.
-Food: Premium presentation.
-Music: Dynamic lighting.
+The background and visual elements MUST strictly match the specific event context (Title, Description, Event Type).
+
+DYNAMIC VISUAL ANCHOR GENERATION:
+For ANY given event (whether a festival, national day, holiday, tech conference, hackathon, workshop, product launch, or corporate milestone):
+
+1. DYNAMIC ANCHOR EXTRACTION:
+- You MUST analyze the event Title, Description, Location, and Event Type, and dynamically infer 2 to 4 iconic, signature visual anchor elements, symbols, colors, and decorations that uniquely define THAT specific event in real-life culture, tradition, or industry.
+- Do NOT rely on a fixed list of words. Dynamically synthesize terms appropriate for the exact event:
+  • For cultural festivals/holidays: Dynamically identify their unique traditional decorations, iconic lighting, festive symbols, and cultural color harmonies (e.g. lit clay diyas & rangoli for Diwali; pookkalam & nilavilakku for Onam; flags & tricolor lighting for Independence Day; crescent moon & lanterns for Eid; pine garlands & fairy lights for Christmas; colorful powders for Holi; etc.).
+  • For tech, AI, or software events: Dynamically identify its technology signatures (e.g. glowing digital data streams, holographic AI nodes, server arrays, glass dashboards).
+  • For conferences, workshops, or seminars: Dynamically identify its presentation setting (e.g. keynote presentation stage, illuminated podium, digital backdrop, engaged audience).
+  • For any other event (e.g. Earth Day, Women's Day, Hackathon, Jubilee, Sports): Dynamically identify the iconic visual symbols, colors, and props representing that exact event theme.
+
+2. MANDATORY ANCHOR INJECTION:
+- You MUST explicitly include these dynamically synthesized signature visual anchor words directly inside the generated ""imagePrompt"" string.
+
+3. STRICT ZERO-CROSS-CONTAMINATION RULE:
+- ONLY inject visual anchors that strictly belong to the specific event being processed.
+- NEVER borrow or mix decorative props from unrelated events (e.g. NEVER use pookkalam or diyas for Independence Day; NEVER use Christmas trees for Diwali; NEVER use server racks for a food festival). Every single element in the generated ""imagePrompt"" MUST strictly belong to the specific event.
+
+4. WORKSPACE & BRAND BALANCE:
+- For corporate, internal, festival, or national events taking place at Speehive, set the scene inside a modern, high-tech software company office / atrium festively decorated with the dynamically extracted event anchor elements and warm, luminous, celebratory lighting.
 
 QUALITY
 
