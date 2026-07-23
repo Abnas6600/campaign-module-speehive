@@ -128,12 +128,13 @@ Poster Requirements:
 - Photorealistic.
 - Vibrant, controlled colors and cinematic lighting.
 
-Logo Space:
-- Ensure the upper-center top background area is smooth, clean, out-of-focus, and unobstructed with soft ambient light, allowing a logo to be cleanly placed there without any overlapping subjects or details.
-- CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Describe it naturally as ""clean, smooth, unobstructed top background with soft ambient glow"".
+Logo Space & Top Margin (CRITICAL):
+- The upper 20% area of the poster canvas (top background) MUST remain a natural, smooth, out-of-focus part of the background scene (e.g. natural sky, natural ceiling, or ambient atmospheric background light) with NO text, titles, or subjects.
+- Do NOT create boxes, frames, labels, cards, placeholders, or artificial empty panels in the top area.
+- CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", ""box"", or ""frame"". Describe the top area naturally as ""natural unobstructed top background with soft ambient lighting and no text or subjects in the upper top area"".
 
-Typography & Visible Text:
-- Large Title placed in the center of the poster composition in clean, crisp, elegant typography: ""{title}""
+Typography & Vertical Layout:
+- Large Title placed in the upper-middle section of the poster, starting strictly BELOW the upper top background area (centered horizontally): ""{title}"". Ensure the title text is positioned safely below the upper top background so it never reaches the top edge of the poster or collides with the top area.
 - Medium Tagline placed at the bottom-center area of the poster in matching typography.
 - Generate ONE premium event tagline (maximum 8 words).
 - Do not include any other text overlays (no date, no time, no location, and no branding lines such as ""Powered by Speehive"").
@@ -312,12 +313,13 @@ Poster Requirements:
 - Photorealistic.
 - Vibrant, controlled colors and cinematic lighting.
 
-Logo Space:
-- Ensure the upper-center top background area is smooth, clean, out-of-focus, and unobstructed with soft ambient light, allowing a logo to be cleanly placed there without any overlapping subjects or details.
-- CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", or ""box"". Describe it naturally as ""clean, smooth, unobstructed top background with soft ambient glow"".
+Logo Space & Top Margin (CRITICAL):
+- The upper 20% area of the poster canvas (top background) MUST remain a natural, smooth, out-of-focus part of the background scene (e.g. natural sky, natural ceiling, or ambient atmospheric background light) with NO text, titles, or subjects.
+- Do NOT create boxes, frames, labels, cards, placeholders, or artificial empty panels in the top area.
+- CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", ""box"", or ""frame"". Describe the top area naturally as ""natural unobstructed top background with soft ambient lighting and no text or subjects in the upper top area"".
 
-Typography & Visible Text:
-- Large Title placed in the center of the poster composition in clean, crisp, elegant typography: ""{title}""
+Typography & Vertical Layout:
+- Large Title placed in the upper-middle section of the poster, starting strictly BELOW the upper top background area (centered horizontally): ""{title}"". Ensure the title text is positioned safely below the upper top background so it never reaches the top edge of the poster or collides with the top area.
 - Medium Tagline placed at the bottom-center area of the poster in matching typography.
 - Generate ONE premium event tagline (maximum 8 words).
 - Do not include any other text overlays (no date, no time, no location, and no branding lines such as ""Powered by Speehive"").
