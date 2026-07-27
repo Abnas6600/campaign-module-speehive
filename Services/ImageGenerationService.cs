@@ -25,7 +25,7 @@ public class ImageGenerationService
     public async Task<string> GenerateImageAsync(string prompt, CancellationToken cancellationToken = default)
     {
         var apiKey = _configuration["DashScope:ApiKey"];
-        var model = _configuration["DashScope:Model"] ?? "wan2.6-image";
+        var model = _configuration["DashScope:Model"] ?? "qwen-image-2.0-pro";
         var baseUrl = _configuration["DashScope:BaseUrl"]
                       ?? "https://dashscope-intl.aliyuncs.com/api/v1";
 
