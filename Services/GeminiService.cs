@@ -125,7 +125,7 @@ Poster Requirements:
 - Premium advertisement quality.
 - Modern visual composition.
 - Balanced typography and crisp text rendering.
-- Photorealistic.
+- Photorealistic and poster like.
 - Vibrant, controlled colors and cinematic lighting.
 
 Logo Space & Top Margin (CRITICAL):
@@ -133,12 +133,14 @@ Logo Space & Top Margin (CRITICAL):
 - Do NOT create boxes, frames, labels, cards, placeholders, or artificial empty panels in the top area.
 - CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", ""box"", or ""frame"". Describe the top area naturally as ""natural unobstructed top background with soft ambient lighting and no text or subjects in the upper top area"".
 
-Typography & Vertical Layout:
-- Large Title placed in the upper-middle section of the poster, starting strictly BELOW the upper top background area (centered horizontally): ""{title}"". Ensure the title text is positioned safely below the upper top background so it never reaches the top edge of the poster or collides with the top area.
-- Medium Tagline placed at the bottom-center area of the poster in matching typography.
+Typography & Dynamic Poster Layout:
+- CRITICAL TEXT EMBEDDING: In the output ""imagePrompt"" value, you MUST explicitly write out the exact title text ""{title}"" rendered in the exact geometric center and the tagline text rendered at bottom-center.
+- Event-Matched Dynamic Typography: You MUST dynamically adapt the font style, material texture, and color of the title ""{title}"" to strictly match the specific event theme (e.g. warm polished gold for festivals & anniversaries, crisp translucent liquid or green typography for environmental awareness days, glowing cyan/neon for tech summits, bold solid architectural lettering for workers & corporate days). NEVER default to silver chrome 3D text for every poster.
+- Title & Background Placement: Position the main title ""{title}"" in the EXACT GEOMETRIC CENTER of the poster canvas with a soft ambient backdrop vignette for high-contrast legibility against the background scene.
+- Bottom Tagline: Place a medium event tagline at the bottom-center area of the poster in matching event-tailored poster typography.
 - Generate ONE premium event tagline (maximum 8 words).
 - Do not include any other text overlays (no date, no time, no location, and no branding lines such as ""Powered by Speehive"").
-- Keep text clean, modern, and highly readable. Do not request artificial 3D font texturing, gold foil, or noisy overlays.
+
 
 VISUAL STORYTELLING & AUTHENTIC EVENT ENVIRONMENT
 
@@ -179,6 +181,9 @@ No cropped text.
 No empty borders.
 No AI artifacts.
 No logo in reserved area.
+No flat un-styled font.
+No plain standard text overlay.
+No illegible low-contrast text.
 Poster must be completely rendered edge-to-edge.
 
 OUTPUT FORMAT
@@ -318,12 +323,13 @@ Logo Space & Top Margin (CRITICAL):
 - Do NOT create boxes, frames, labels, cards, placeholders, or artificial empty panels in the top area.
 - CRITICAL: In the output ""imagePrompt"" value, do NOT use words like ""logo"", ""safe-zone"", ""placeholder"", ""box"", or ""frame"". Describe the top area naturally as ""natural unobstructed top background with soft ambient lighting and no text or subjects in the upper top area"".
 
-Typography & Vertical Layout:
-- Large Title placed in the upper-middle section of the poster, starting strictly BELOW the upper top background area (centered horizontally): ""{title}"". Ensure the title text is positioned safely below the upper top background so it never reaches the top edge of the poster or collides with the top area.
-- Medium Tagline placed at the bottom-center area of the poster in matching typography.
+Typography & Dynamic Poster Layout:
+- CRITICAL TEXT EMBEDDING: In the output ""imagePrompt"" value, you MUST explicitly write out the exact title text ""{title}"" rendered in the exact geometric center and the tagline text rendered at bottom-center.
+- Event-Matched Dynamic Typography: You MUST dynamically adapt the font style, material texture, and color of the title ""{title}"" to strictly match the specific event theme (e.g. warm polished gold for festivals & anniversaries, crisp translucent liquid or green typography for environmental awareness days, glowing cyan/neon for tech summits, bold solid architectural lettering for workers & corporate days). NEVER default to silver chrome 3D text for every poster.
+- Title & Background Placement: Position the main title ""{title}"" in the EXACT GEOMETRIC CENTER of the poster canvas with a soft ambient backdrop vignette for high-contrast legibility against the background scene.
+- Bottom Tagline: Place a medium event tagline at the bottom-center area of the poster in matching event-tailored poster typography.
 - Generate ONE premium event tagline (maximum 8 words).
 - Do not include any other text overlays (no date, no time, no location, and no branding lines such as ""Powered by Speehive"").
-- Keep text clean, modern, and highly readable. Do not request artificial 3D font texturing, gold foil, or noisy overlays.
 
 VISUAL STORYTELLING & AUTHENTIC EVENT ENVIRONMENT
 
@@ -356,6 +362,9 @@ No empty borders.
 No AI artifacts.
 No logo in reserved area.
 No logo measurements print on the generated image.
+No flat un-styled font.
+No plain standard text overlay.
+No illegible low-contrast text.
 Poster must be completely rendered edge-to-edge.
 
 OUTPUT FORMAT
