@@ -1,10 +1,6 @@
 # Speehive Campaign Hub
 
 <p align="center">
-  <img src="Assets/logo.png" alt="Speehive Logo" width="200"/>
-</p>
-
-<p align="center">
   <strong>Enterprise-Grade Automated AI Marketing Campaign Generation & Media Publishing Service</strong>
 </p>
 
@@ -42,7 +38,7 @@
 
 ### Key Capabilities
 
-- 🧠 **Context-Aware Copywriting**: Driven by Google Gemini 3.5 Flash Lite API, adhering strictly to Speehive's corporate brand voice.
+- 🧠 **Context-Aware Copywriting**: Driven by Google Gemini 3.5 Flash Lite API.
 - 🎨 **Generative AI Posters**: Visual poster creation using Alibaba Cloud DashScope (`qwen-image-2.0-pro`).
 - 🏷️ **Dynamic Watermarking**: Automated logo overlay and CDN upload via Cloudinary SDK.
 - ⏱️ **Autonomous Queue Processing**: A background hosted worker (`CampaignGenerationJob`) that monitors deadlines and processes pending events.
@@ -401,6 +397,4 @@ flowchart TD
 
 ---
 
-## 📄 License
 
-This repository is proprietary software owned by **Speehive**. All rights reserved.
