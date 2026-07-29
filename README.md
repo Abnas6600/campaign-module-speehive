@@ -56,40 +56,32 @@ The microservice adopts a clean, layered architecture separating HTTP controller
 
 ```mermaid
 flowchart TB
-    %% Styling definitions
-    classDef client fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#01579b;
-    classDef core fill:#ede7f6,stroke:#7e57c2,stroke-width:2px,color:#4527a0;
-    classDef data fill:#e8f5e9,stroke:#4caf50,stroke-width:2px,color:#1b5e20;
-    classDef ai fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100;
-    classDef storage fill:#fce4ec,stroke:#ec407a,stroke-width:2px,color:#880e4f;
-
-    subgraph ClientLayer ["📱 API Clients & Consumer Applications"]
-        UI["Web Dashboard / Angular Frontend"] :::client
-        ExternalCallers["HTTP REST Clients / Automation Tools"] :::client
+    subgraph ClientLayer ["API Clients & Consumer Applications"]
+        UI["Web Dashboard / Angular Frontend"]
+        ExternalCallers["HTTP REST Clients / Automation Tools"]
     end
 
-    subgraph ServiceLayer ["⚙️ Core Web API Service (.NET 10)"]
-        API["CampaignController<br/><i>(REST Endpoints & Rate Limiters)</i>"] :::core
-        Worker["CampaignGenerationJob<br/><i>(Hosted Background Worker)</i>"] :::core
-        Middleware["GlobalExceptionHandler<br/><i>(ProblemDetails RFC 7807)</i>"] :::core
+    subgraph ServiceLayer ["Core Web API Service (.NET 10)"]
+        API["CampaignController<br/>(REST Endpoints & Rate Limiters)"]
+        Worker["CampaignGenerationJob<br/>(Hosted Background Worker)"]
+        Middleware["GlobalExceptionHandler<br/>(ProblemDetails RFC 7807)"]
     end
 
-    subgraph IntegrationLayer ["🤖 External AI & Media Services"]
-        Gemini["Google Gemini 3.5 Flash Lite API<br/><i>(Copywriting & Prompt Engine)</i>"] :::ai
-        DashScope["Alibaba DashScope API<br/><i>(Qwen Image 2.0 Pro)</i>"] :::ai
-        Cloudinary["Cloudinary CDN<br/><i>(Overlay & Watermark Engine)</i>"] :::storage
+    subgraph IntegrationLayer ["External AI & Media Services"]
+        Gemini["Google Gemini 3.5 Flash Lite API<br/>(Copywriting & Prompt Engine)"]
+        DashScope["Alibaba DashScope API<br/>(Qwen Image 2.0 Pro)"]
+        Cloudinary["Cloudinary CDN<br/>(Overlay & Watermark Engine)"]
     end
 
-    subgraph DatabaseLayer ["🗄️ Persistence Layer"]
-        NeonDB[("PostgreSQL Database<br/><i>(Events & Campaigns)</i>")] :::data
+    subgraph DatabaseLayer ["Persistence Layer"]
+        NeonDB[("PostgreSQL Database<br/>(Events & Campaigns)")]
     end
 
-    %% Flow connections
-    UI -->|HTTP REST| API
-    ExternalCallers -->|HTTP REST| API
-    API -->|EF Core Queries| NeonDB
-    API -->|Text Generation| Gemini
-    API -->|Image Generation| DashScope
+    UI --> API
+    ExternalCallers --> API
+    API --> NeonDB
+    API --> Gemini
+    API --> DashScope
 
     Worker -->|1. Poll Due Events| NeonDB
     Worker -->|2. Generate Copy| Gemini
@@ -97,6 +89,18 @@ flowchart TB
     DashScope -->|4. Raw Image URL| Cloudinary
     Cloudinary -->|5. Watermarked Asset URL| Worker
     Worker -->|6. Save Campaign| NeonDB
+
+    classDef client fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#01579b;
+    classDef core fill:#ede7f6,stroke:#7e57c2,stroke-width:2px,color:#4527a0;
+    classDef data fill:#e8f5e9,stroke:#4caf50,stroke-width:2px,color:#1b5e20;
+    classDef ai fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100;
+    classDef storage fill:#fce4ec,stroke:#ec407a,stroke-width:2px,color:#880e4f;
+
+    class UI,ExternalCallers client;
+    class API,Worker,Middleware core;
+    class NeonDB data;
+    class Gemini,DashScope ai;
+    class Cloudinary storage;
 ```
 
 ---
@@ -117,24 +121,19 @@ sequenceDiagram
     participant DashScope as DashScope (Qwen 2.0)
     participant Cloudinary as Cloudinary CDN
 
-    box rgba(224, 242, 254, 0.4) 1. Automated Event Queue Processing
     Worker->>DB: Poll Pending events (ApprovalDeadline <= UtcNow)
     DB-->>Worker: Return queue of events (max 20)
     Worker->>DB: Update Event status = "Started"
     Worker->>Gemini: Request campaign copy (Title, Desc, EventType, Dates)
     Gemini-->>Worker: Return campaign JSON (Post, Hashtags, CTA, ImagePrompt)
     Worker->>DB: Insert Campaign record (Status = "Draft")
-    end
 
-    box rgba(254, 243, 199, 0.4) 2. Visual Poster & Watermark Pipeline
     Worker->>DashScope: Submit ImagePrompt (1080x1350 resolution)
     DashScope-->>Worker: Return generated AI poster URL
     Worker->>Cloudinary: Upload & apply Speehive logo overlay
     Cloudinary-->>Worker: Return watermarked CDN image URL
     Worker->>DB: Update Campaign (ImageUrl & Status = "Generated")
-    end
 
-    box rgba(236, 253, 245, 0.4) 3. Review & Feedback Loop
     Admin->>DB: Fetch generated campaign draft
     DB-->>Admin: Return Campaign details & Watermarked Image URL
 ```
@@ -147,20 +146,24 @@ When visual assets are created, the system routes prompts through image generati
 
 ```mermaid
 flowchart TB
-    %% Styling Definitions
+    S1["Step 1: Event Context Input<br/>Title, Location, Date & Event Type"]
+    S2["Step 2: AI Prompt Construction<br/>Google Gemini 3.5 Flash Lite Engine"]
+    S3["Step 3: AI Poster Generation<br/>Alibaba DashScope Qwen 2.0 (1080x1350)"]
+    S4["Step 4: Logo Watermarking & Storage<br/>Cloudinary CDN Layer Overlay Engine"]
+
+    S1 -->|1. Pass Event Data| S2
+    S2 -->|2. Dispatch Image Prompt| S3
+    S3 -->|3. Send Raw Poster URL| S4
+
     classDef step1 fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#01579b;
     classDef step2 fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100;
     classDef step3 fill:#f3e5f5,stroke:#ab47bc,stroke-width:2px,color:#4a148c;
     classDef step4 fill:#e8f5e9,stroke:#66bb6a,stroke-width:2px,color:#1b5e20;
 
-    S1["<b>Step 1: Event Context Input</b><br/><code>Title, Location, Date & Event Type</code>"] :::step1
-    S2["<b>Step 2: AI Prompt Construction</b><br/><code>Google Gemini 3.5 Flash Lite Prompt Engine</code>"] :::step2
-    S3["<b>Step 3: AI Poster Generation</b><br/><code>Alibaba DashScope Qwen 2.0 (1080x1350)</code>"] :::step3
-    S4["<b>Step 4: Logo Watermarking & Storage</b><br/><code>Cloudinary CDN Layer Overlay Engine</code>"] :::step4
-
-    S1 -->|"1. Pass Event Data"| S2
-    S2 -->|"2. Dispatch Image Prompt"| S3
-    S3 -->|"3. Send Raw Poster URL"| S4
+    class S1 step1;
+    class S2 step2;
+    class S3 step3;
+    class S4 step4;
 ```
 
 #### Step-by-Step Breakdown:
@@ -185,7 +188,7 @@ sequenceDiagram
     participant DB as AppDbContext
     participant Gemini as GeminiService
 
-    User->>Controller: POST /api/Campaign/regenerate/{id} { Feedback: "Make it more energetic" }
+    User->>Controller: POST /api/Campaign/regenerate/{id} (Feedback)
     Controller->>DB: Retrieve existing Campaign & Event details
     DB-->>Controller: Return Event & Campaign entities
     Controller->>Gemini: RegenerateCampaignAsync(EventDetails, PreviousPost, Feedback)
