@@ -1,6 +1,10 @@
 # Speehive Campaign Hub
 
 <p align="center">
+  <img src="Assets/logo.png" alt="Speehive Logo" width="200"/>
+</p>
+
+<p align="center">
   <strong>Enterprise-Grade Automated AI Marketing Campaign Generation & Media Publishing Service</strong>
 </p>
 
@@ -19,11 +23,16 @@
 
 - [Overview](#-overview)
 - [System Architecture](#-system-architecture)
+- [Production Audit Architecture Roadmap](#-production-audit-architecture-roadmap)
+  - [Phase 1: Options-Pattern Background Job Configuration](#phase-1-options-pattern-background-job-configuration)
+  - [Phase 2: High-Performance Concurrency & Resource Isolation](#phase-2-high-performance-concurrency--resource-isolation)
+  - [Phase 3: Production Readiness & Observability](#phase-3-production-readiness--observability)
+  - [Phase 4: Security Hardening & Threat Mitigation](#phase-4-security-hardening--threat-mitigation)
 - [End-to-End Workflows & Pipelines](#-end-to-end-workflows--pipelines)
   - [1. Event-to-Campaign Lifecycle](#1-event-to-campaign-lifecycle)
   - [2. Poster Generation & Watermarking Pipeline](#2-poster-generation--watermarking-pipeline)
   - [3. Interactive Feedback & Regeneration Flow](#3-interactive-feedback--regeneration-flow)
-- [Database Schema (ERD)](#-database-schema-erd)
+- [Database Schema & Indexing (ERD)](#-database-schema--indexing-erd)
 - [Project Directory Structure](#-project-directory-structure)
 - [Environment Configuration & Production Setup](#-environment-configuration--production-setup)
 - [API Endpoints Catalog](#-api-endpoints-catalog)
@@ -38,11 +47,11 @@
 
 ### Key Capabilities
 
-- 🧠 **Context-Aware Copywriting**: Driven by Google Gemini 3.5 Flash Lite API.
+- 🧠 **Context-Aware Copywriting**: Driven by Google Gemini 3.5 Flash Lite API, adhering strictly to Speehive's corporate brand voice.
 - 🎨 **Generative AI Posters**: Visual poster creation using Alibaba Cloud DashScope (`qwen-image-2.0-pro`).
 - 🏷️ **Dynamic Watermarking**: Automated logo overlay and CDN upload via Cloudinary SDK.
 - ⏱️ **Autonomous Queue Processing**: A background hosted worker (`CampaignGenerationJob`) that monitors deadlines and processes pending events.
-- 🛡️ **Production Hardened**: ASP.NET Core rate limiting, Kestrel body size caps, custom problem details middleware, and startup configuration guards.
+- 🛡️ **Production Audit Hardened**: Configurable worker parameters, bounded parallel processing, database indexing, rate limiting, and startup guards.
 
 ---
 
@@ -98,6 +107,70 @@ flowchart TB
     class Gemini,DashScope ai;
     class Cloudinary storage;
 ```
+
+---
+
+## 🛠️ Production Audit Architecture Roadmap
+
+The Speehive Campaign Hub architecture incorporates production-grade standards across four core audit phases:
+
+### Phase 1: Options-Pattern Background Job Configuration
+
+Instead of hardcoded execution intervals or static concurrency limits, the service uses the ASP.NET Core **Options Pattern** with startup validation:
+
+- **Strongly Typed Settings (`BackgroundJobSettings`)**:
+  - `Enabled` (bool): Global toggle to enable/disable background job processing.
+  - `IntervalMinutes` (int): Execution delay between queue polling cycles.
+  - `MaxConcurrentJobs` (int): Maximum concurrent AI generation tasks allowed per worker.
+- **Fail-Fast Validation (`ValidateOnStart()`)**:
+  - Validates configuration at application startup using DataAnnotations (`[Range(1, 1440)]`, `[Range(1, 20)]`).
+  - Prevents application launch if background settings are missing or out of valid ranges.
+
+---
+
+### Phase 2: High-Performance Concurrency & Resource Isolation
+
+To eliminate thread contention and scale event processing safely:
+
+- **Bounded Parallel Execution (`Parallel.ForEachAsync`)**:
+  - Replaces single-thread sequential loops with concurrent async task processing bounded by `MaxConcurrentJobs`.
+- **Per-Task DI Scope Isolation**:
+  - Creates a dedicated `IServiceScope` and fresh `AppDbContext` instance for every parallel event task, preventing EF Core thread-safety crashes.
+- **Transaction Boundaries & Optimistic Locking**:
+  - Wraps event status updates (`Pending` ➔ `Started` ➔ `Draft` ➔ `Generated`) in database transactions to prevent race conditions across multi-node workers.
+- **Differentiated Error Classification**:
+  - **Non-retryable Errors**: Content inspection failures (Green Net) or account credit exhaustion immediately flag the campaign as `Generated` (with fallback image) to avoid infinite retry loops.
+  - **Retryable Errors**: Transient network glitches or API rate-limit throttles preserve `Draft` status for retry on the next cycle.
+
+---
+
+### Phase 3: Production Readiness & Observability
+
+- **Database Index Optimization**:
+  - Added indexes on `Events(ApprovalDeadline, Status)` and `Campaigns(EventId, Status)` to optimize polling query performance.
+- **HTTP Resilience Policies (`Microsoft.Extensions.Http.Resilience`)**:
+  - Typed `HttpClient` registrations for Gemini and DashScope configured with retry, circuit breaker, and timeout policies (`60s` for text, `120s` for images).
+- **Health Checks (`/healthz` / `/db-test`)**:
+  - Active monitoring endpoints verifying database connectivity and external service health.
+- **Distributed Locking Strategy**:
+  - Prepared for multi-container cloud deployments (Postgres lock or Quartz.NET) to prevent duplicate execution across scaled instances.
+
+---
+
+### Phase 4: Security Hardening & Threat Mitigation
+
+- **Tiered Rate Limiting**:
+  - `Global`: 200 req/min
+  - `ReadOnly`: 100 req/min
+  - `AiGeneration`: 10 req/min
+  - `ImageGeneration`: 5 req/min
+  - `BatchGeneration`: 1 req/5min
+- **Prompt Injection Defense**:
+  - Regular expression sanitization (`SanitizeAiOutput`) strips HTML/script tags from AI outputs prior to persistence.
+- **Kestrel & Transport Security**:
+  - 10 MB maximum request payload cap, HSTS enabled for production, and strict CORS policies.
+- **Global Error Standards**:
+  - Centralized `GlobalExceptionHandler` returning RFC 7807 `ProblemDetails` to avoid internal stack trace leakage.
 
 ---
 
@@ -196,7 +269,7 @@ sequenceDiagram
 
 ---
 
-## 🗄️ Database Schema (ERD)
+## 🗄️ Database Schema & Indexing (ERD)
 
 The database consists of two core entities managed via Entity Framework Core:
 
@@ -214,7 +287,7 @@ erDiagram
         DateTime EndTime "End Date & Time"
         string GoogleEventId "External Calendar Sync ID"
         string Status "Pending | Started | Generated"
-        DateTime ApprovalDeadline "Target Generation Cutoff"
+        DateTime ApprovalDeadline "Target Generation Cutoff [INDEXED]"
         string DesignerImageUrl "Optional Custom Artwork URL"
         string DesignerUploadedBy "Uploader ID / Name"
         DateTime DesignerUploadedAt "Upload Timestamp"
@@ -222,13 +295,13 @@ erDiagram
 
     CAMPAIGN {
         int CampaignId PK "Auto Increment Primary Key"
-        Guid EventId FK "Foreign Key to EVENT"
+        Guid EventId FK "Foreign Key to EVENT [INDEXED]"
         string CampaignPost "Generated Social Copy"
         string Hashtags "Branded & Industry Hashtags"
         string CTA "Call to Action Text"
         string ImagePrompt "AI Poster Generation Prompt"
         string ImageUrl "Watermarked CDN Banner URL"
-        string Status "Draft | Generated | Published"
+        string Status "Draft | Generated | Published [INDEXED]"
         DateTime CreatedAt "Record Creation Timestamp"
     }
 ```
@@ -246,7 +319,7 @@ SpeehiveCampaignHub/
 │   ├── Controllers/
 │   │   └── CampaignController.cs     # REST API Endpoints & Rate Limiting
 │   ├── Data/
-│   │   └── AppDbContext.cs           # Entity Framework Core DbContext
+│   │   └── AppDbContext.cs           # Entity Framework Core DbContext & Indexing
 │   ├── DTOs/
 │   │   ├── CampaignDto.cs            # Campaign response DTO
 │   │   └── EventDto.cs               # Event response DTO
@@ -276,7 +349,7 @@ SpeehiveCampaignHub/
 
 ## 🔑 Environment Configuration & Production Setup
 
-In production environments, credentials should be configured using **Environment Variables** (or via a `.env` file when running Docker containers).
+In production environments, credentials and background parameters should be configured using **Environment Variables** (or via a `.env` file when running Docker containers).
 
 ### Required Production Environment Variables
 
@@ -290,6 +363,9 @@ In production environments, credentials should be configured using **Environment
 | `Cloudinary__ApiKey` | `Cloudinary:ApiKey` | Yes | Cloudinary API Key. |
 | `Cloudinary__ApiSecret` | `Cloudinary:ApiSecret` | Yes | Cloudinary API Secret. |
 | `Cloudinary__LogoPublicId` | `Cloudinary:LogoPublicId` | No | Public ID of logo overlay asset in Cloudinary (Default: `New_logo_lpkjn7`). |
+| `BackgroundJob__Enabled` | `BackgroundJob:Enabled` | No | Toggle to enable/disable background job (Default: `true`). |
+| `BackgroundJob__IntervalMinutes` | `BackgroundJob:IntervalMinutes` | No | Polling execution interval in minutes (Default: `1`). |
+| `BackgroundJob__MaxConcurrentJobs` | `BackgroundJob:MaxConcurrentJobs` | No | Maximum parallel AI generation tasks (Default: `3`). |
 
 ### `.env` Production Template Example
 
@@ -309,6 +385,11 @@ DashScope__ApiKey=your_production_dashscope_api_key
 Cloudinary__CloudName=your_cloudinary_cloud_name
 Cloudinary__ApiKey=your_cloudinary_api_key
 Cloudinary__ApiSecret=your_cloudinary_api_secret
+
+# Background Worker Settings (Production Audit)
+BackgroundJob__Enabled=true
+BackgroundJob__IntervalMinutes=1
+BackgroundJob__MaxConcurrentJobs=3
 ```
 
 > [!IMPORTANT]
@@ -397,4 +478,6 @@ flowchart TD
 
 ---
 
+## 📄 License
 
+This repository is proprietary software owned by **Speehive**. All rights reserved.
