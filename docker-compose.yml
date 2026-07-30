@@ -15,4 +15,4 @@ services:
       - Cloudinary__CloudName=${Cloudinary__CloudName}
       - Cloudinary__ApiKey=${Cloudinary__ApiKey}
       - Cloudinary__ApiSecret=${Cloudinary__ApiSecret}
-      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Production}

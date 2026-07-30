@@ -3,8 +3,17 @@ using CampaignService.Services;
 using CampaignService.BackgroundJobs;
 using CampaignService.Middleware;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Forwarded Headers for Reverse Proxy (SSL termination)
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Kestrel Limits
 builder.WebHost.ConfigureKestrel(options =>
@@ -39,6 +48,8 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 // Configuration Validation
 var requiredSettings = new Dictionary<string, string>
