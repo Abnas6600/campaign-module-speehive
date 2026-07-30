@@ -1,8 +1,6 @@
 # Speehive Campaign Hub
 
-<p align="center">
-  <img src="Assets/logo.png" alt="Speehive Logo" width="200"/>
-</p>
+
 
 <p align="center">
   <strong>Enterprise-Grade Automated AI Marketing Campaign Generation & Media Publishing Service</strong>
@@ -478,6 +476,4 @@ flowchart TD
 
 ---
 
-## 📄 License
 
-This repository is proprietary software owned by **Speehive**. All rights reserved.
