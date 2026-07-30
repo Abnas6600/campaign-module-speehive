@@ -474,3 +474,7 @@ flowchart TD
 
 ---
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> origin/backend-campaign
