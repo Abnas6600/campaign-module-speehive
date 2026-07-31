@@ -40,11 +40,11 @@
 
 ## 🌟 Overview
 
-**Speehive Campaign Hub** (`CampaignService`) is an automated marketing generation engine built for Speehive. It automatically transforms raw event listings into agency-quality social media copy, hashtags, CTAs, custom AI-generated poster graphics, and watermarked brand assets.
+*Campaign Hub** (`CampaignService`) is an automated marketing generation engine. It automatically transforms raw event listings into agency-quality social media copy, hashtags, CTAs, custom AI-generated poster graphics, and watermarked brand assets.
 
 ### Key Capabilities
 
-- 🧠 **Context-Aware Copywriting**: Driven by Google Gemini 3.5 Flash Lite API, adhering strictly to Speehive's corporate brand voice.
+- 🧠 **Context-Aware Copywriting**: Driven by Google Gemini 3.5 Flash Lite API, adhering strictly to corporate brand voice.
 - 🎨 **Generative AI Posters**: Visual poster creation using Alibaba Cloud DashScope (`qwen-image-2.0-pro`).
 - 🏷️ **Dynamic Watermarking**: Automated logo overlay and CDN upload via Cloudinary SDK.
 - ⏱️ **Autonomous Queue Processing**: A background hosted worker (`CampaignGenerationJob`) that monitors deadlines and processes pending events.
@@ -118,7 +118,7 @@ sequenceDiagram
 
     Worker->>DashScope: Submit ImagePrompt (1080x1350 resolution)
     DashScope-->>Worker: Return generated AI poster URL
-    Worker->>Cloudinary: Upload & apply Speehive logo overlay
+    Worker->>Cloudinary: Upload & apply  logo overlay
     Cloudinary-->>Worker: Return watermarked CDN image URL
     Worker->>DB: Update Campaign (ImageUrl & Status = "Generated")
 
@@ -159,14 +159,14 @@ flowchart TB
 > [!NOTE]
 > 1. **Prompt Construction**: `GeminiService` creates a structured visual prompt detailing lighting, style, color palette, and subjects appropriate for the event type.
 > 2. **AI Poster Rendering**: `ImageGenerationService` dispatches the prompt to Alibaba Cloud DashScope (`qwen-image-2.0-pro`).
-> 3. **Logo Layering**: `CloudinaryService` fetches the raw output and overlays the Speehive logo (`Gravity: North`, `Y: 100`, `Fit`).
+> 3. **Logo Layering**: `CloudinaryService` fetches the raw output and overlays the logo (`Gravity: North`, `Y: 100`, `Fit`).
 > 4. **Asset Publishing**: The final HTTPS secure Cloudinary URL is persisted in PostgreSQL.
 
 ---
 
 ## 🛠️ Production Audit Architecture Roadmap
 
-The Speehive Campaign Hub architecture incorporates production-grade standards across four core audit phases:
+The  Campaign Hub architecture incorporates production-grade standards across four core audit phases:
 
 ### Phase 1: Options-Pattern Background Job Configuration
 
