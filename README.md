@@ -1,4 +1,6 @@
-# Speehive Campaign Hub
+# Backend Campaign Hub
+
+
 
 <p align="center">
   <strong>Enterprise-Grade Automated AI Marketing Campaign Generation & Media Publishing Service</strong>
@@ -19,16 +21,15 @@
 
 - [Overview](#-overview)
 - [System Architecture](#-system-architecture)
+- [End-to-End Workflows & Pipelines](#-end-to-end-workflows--pipelines)
+  - [1. Event-to-Campaign Lifecycle](#1-event-to-campaign-lifecycle)
+  - [2. Poster Generation & Watermarking Pipeline](#2-poster-generation--watermarking-pipeline)
 - [Production Audit Architecture Roadmap](#-production-audit-architecture-roadmap)
   - [Phase 1: Options-Pattern Background Job Configuration](#phase-1-options-pattern-background-job-configuration)
   - [Phase 2: High-Performance Concurrency & Resource Isolation](#phase-2-high-performance-concurrency--resource-isolation)
   - [Phase 3: Production Readiness & Observability](#phase-3-production-readiness--observability)
   - [Phase 4: Security Hardening & Threat Mitigation](#phase-4-security-hardening--threat-mitigation)
-- [End-to-End Workflows & Pipelines](#-end-to-end-workflows--pipelines)
-  - [1. Event-to-Campaign Lifecycle](#1-event-to-campaign-lifecycle)
-  - [2. Poster Generation & Watermarking Pipeline](#2-poster-generation--watermarking-pipeline)
-  - [3. Interactive Feedback & Regeneration Flow](#3-interactive-feedback--regeneration-flow)
-- [Database Schema & Indexing (ERD)](#-database-schema--indexing-erd)
+- [Database Schema (ERD)](#-database-schema-erd)
 - [Project Directory Structure](#-project-directory-structure)
 - [Environment Configuration & Production Setup](#-environment-configuration--production-setup)
 - [API Endpoints Catalog](#-api-endpoints-catalog)
@@ -57,39 +58,25 @@ The microservice adopts a clean, layered architecture separating HTTP controller
 
 ```mermaid
 flowchart TB
-    subgraph ClientLayer ["API Clients & Consumer Applications"]
-        UI["Web Dashboard / Angular Frontend"]
-        ExternalCallers["HTTP REST Clients / Automation Tools"]
-    end
-
-    subgraph ServiceLayer ["Core Web API Service (.NET 10)"]
-        API["CampaignController<br/>(REST Endpoints & Rate Limiters)"]
-        Worker["CampaignGenerationJob<br/>(Hosted Background Worker)"]
-        Middleware["GlobalExceptionHandler<br/>(ProblemDetails RFC 7807)"]
-    end
-
-    subgraph IntegrationLayer ["External AI & Media Services"]
-        Gemini["Google Gemini 3.5 Flash Lite API<br/>(Copywriting & Prompt Engine)"]
-        DashScope["Alibaba DashScope API<br/>(Qwen Image 2.0 Pro)"]
-        Cloudinary["Cloudinary CDN<br/>(Overlay & Watermark Engine)"]
-    end
-
-    subgraph DatabaseLayer ["Persistence Layer"]
-        NeonDB[("PostgreSQL Database<br/>(Events & Campaigns)")]
-    end
+    UI["Web Dashboard / Client Apps"]
+    API["CampaignController<br/>(REST API & Rate Limiters)"]
+    Worker["CampaignGenerationJob<br/>(Hosted Background Worker)"]
+    DB[("PostgreSQL Database<br/>(Neon DB)")]
+    Gemini["Google Gemini 3.5 Flash Lite<br/>(Copywriting & Prompting)"]
+    DashScope["Alibaba DashScope<br/>(Qwen Image 2.0 Pro)"]
+    Cloudinary["Cloudinary CDN<br/>(Logo Overlay & Storage)"]
 
     UI --> API
-    ExternalCallers --> API
-    API --> NeonDB
+    API --> DB
     API --> Gemini
     API --> DashScope
 
-    Worker -->|1. Poll Due Events| NeonDB
+    Worker -->|1. Poll Due Events| DB
     Worker -->|2. Generate Copy| Gemini
-    Worker -->|3. Generate Poster| DashScope
+    Worker -->|3. Render Poster| DashScope
     DashScope -->|4. Raw Image URL| Cloudinary
-    Cloudinary -->|5. Watermarked Asset URL| Worker
-    Worker -->|6. Save Campaign| NeonDB
+    Cloudinary -->|5. Watermarked Banner URL| Worker
+    Worker -->|6. Save Campaign| DB
 
     classDef client fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#01579b;
     classDef core fill:#ede7f6,stroke:#7e57c2,stroke-width:2px,color:#4527a0;
@@ -97,76 +84,12 @@ flowchart TB
     classDef ai fill:#fff3e0,stroke:#ff9800,stroke-width:2px,color:#e65100;
     classDef storage fill:#fce4ec,stroke:#ec407a,stroke-width:2px,color:#880e4f;
 
-    class UI,ExternalCallers client;
-    class API,Worker,Middleware core;
-    class NeonDB data;
+    class UI client;
+    class API,Worker core;
+    class DB data;
     class Gemini,DashScope ai;
     class Cloudinary storage;
 ```
-
----
-
-## 🛠️ Production Audit Architecture Roadmap
-
-The Speehive Campaign Hub architecture incorporates production-grade standards across four core audit phases:
-
-### Phase 1: Options-Pattern Background Job Configuration
-
-Instead of hardcoded execution intervals or static concurrency limits, the service uses the ASP.NET Core **Options Pattern** with startup validation:
-
-- **Strongly Typed Settings (`BackgroundJobSettings`)**:
-  - `Enabled` (bool): Global toggle to enable/disable background job processing.
-  - `IntervalMinutes` (int): Execution delay between queue polling cycles.
-  - `MaxConcurrentJobs` (int): Maximum concurrent AI generation tasks allowed per worker.
-- **Fail-Fast Validation (`ValidateOnStart()`)**:
-  - Validates configuration at application startup using DataAnnotations (`[Range(1, 1440)]`, `[Range(1, 20)]`).
-  - Prevents application launch if background settings are missing or out of valid ranges.
-
----
-
-### Phase 2: High-Performance Concurrency & Resource Isolation
-
-To eliminate thread contention and scale event processing safely:
-
-- **Bounded Parallel Execution (`Parallel.ForEachAsync`)**:
-  - Replaces single-thread sequential loops with concurrent async task processing bounded by `MaxConcurrentJobs`.
-- **Per-Task DI Scope Isolation**:
-  - Creates a dedicated `IServiceScope` and fresh `AppDbContext` instance for every parallel event task, preventing EF Core thread-safety crashes.
-- **Transaction Boundaries & Optimistic Locking**:
-  - Wraps event status updates (`Pending` ➔ `Started` ➔ `Draft` ➔ `Generated`) in database transactions to prevent race conditions across multi-node workers.
-- **Differentiated Error Classification**:
-  - **Non-retryable Errors**: Content inspection failures (Green Net) or account credit exhaustion immediately flag the campaign as `Generated` (with fallback image) to avoid infinite retry loops.
-  - **Retryable Errors**: Transient network glitches or API rate-limit throttles preserve `Draft` status for retry on the next cycle.
-
----
-
-### Phase 3: Production Readiness & Observability
-
-- **Database Index Optimization**:
-  - Added indexes on `Events(ApprovalDeadline, Status)` and `Campaigns(EventId, Status)` to optimize polling query performance.
-- **HTTP Resilience Policies (`Microsoft.Extensions.Http.Resilience`)**:
-  - Typed `HttpClient` registrations for Gemini and DashScope configured with retry, circuit breaker, and timeout policies (`60s` for text, `120s` for images).
-- **Health Checks (`/healthz` / `/db-test`)**:
-  - Active monitoring endpoints verifying database connectivity and external service health.
-- **Distributed Locking Strategy**:
-  - Prepared for multi-container cloud deployments (Postgres lock or Quartz.NET) to prevent duplicate execution across scaled instances.
-
----
-
-### Phase 4: Security Hardening & Threat Mitigation
-
-- **Tiered Rate Limiting**:
-  - `Global`: 200 req/min
-  - `ReadOnly`: 100 req/min
-  - `AiGeneration`: 10 req/min
-  - `ImageGeneration`: 5 req/min
-  - `BatchGeneration`: 1 req/5min
-- **Prompt Injection Defense**:
-  - Regular expression sanitization (`SanitizeAiOutput`) strips HTML/script tags from AI outputs prior to persistence.
-- **Kestrel & Transport Security**:
-  - 10 MB maximum request payload cap, HSTS enabled for production, and strict CORS policies.
-- **Global Error Standards**:
-  - Centralized `GlobalExceptionHandler` returning RFC 7807 `ProblemDetails` to avoid internal stack trace leakage.
 
 ---
 
@@ -241,33 +164,73 @@ flowchart TB
 
 ---
 
-### 3. Interactive Feedback & Regeneration Flow
+## 🛠️ Production Audit Architecture Roadmap
 
-Users can refine generated copy using natural language feedback:
+The Speehive Campaign Hub architecture incorporates production-grade standards across four core audit phases:
 
-```mermaid
-sequenceDiagram
-    autonumber
-    actor User as Marketing Manager
-    participant Controller as CampaignController
-    participant DB as AppDbContext
-    participant Gemini as GeminiService
+### Phase 1: Options-Pattern Background Job Configuration
 
-    User->>Controller: POST /api/Campaign/regenerate/{id} (Feedback)
-    Controller->>DB: Retrieve existing Campaign & Event details
-    DB-->>Controller: Return Event & Campaign entities
-    Controller->>Gemini: RegenerateCampaignAsync(EventDetails, PreviousPost, Feedback)
-    Gemini-->>Controller: Return updated campaign copy & new image prompt
-    Controller->>DB: Save updated Campaign Post, Hashtags, CTA & ImagePrompt
-    DB-->>Controller: Save changes confirmed
-    Controller-->>User: Return updated CampaignDto
-```
+Instead of hardcoded execution intervals or static concurrency limits, the service uses the ASP.NET Core **Options Pattern** with startup validation:
+
+- **Strongly Typed Settings (`BackgroundJobSettings`)**:
+  - `Enabled` (bool): Global toggle to enable/disable background job processing.
+  - `IntervalMinutes` (int): Execution delay between queue polling cycles.
+  - `MaxConcurrentJobs` (int): Maximum concurrent AI generation tasks allowed per worker.
+- **Fail-Fast Validation (`ValidateOnStart()`)**:
+  - Validates configuration at application startup using DataAnnotations (`[Range(1, 1440)]`, `[Range(1, 20)]`).
+  - Prevents application launch if background settings are missing or out of valid ranges.
 
 ---
 
-## 🗄️ Database Schema & Indexing (ERD)
+### Phase 2: High-Performance Concurrency & Resource Isolation
 
-The database consists of two core entities managed via Entity Framework Core:
+To eliminate thread contention and scale event processing safely:
+
+- **Bounded Parallel Execution (`Parallel.ForEachAsync`)**:
+  - Replaces single-thread sequential loops with concurrent async task processing bounded by `MaxConcurrentJobs`.
+- **Per-Task DI Scope Isolation**:
+  - Creates a dedicated `IServiceScope` and fresh `AppDbContext` instance for every parallel event task, preventing EF Core thread-safety crashes.
+- **Transaction Boundaries & Optimistic Locking**:
+  - Wraps event status updates (`Pending` ➔ `Started` ➔ `Draft` ➔ `Generated`) in database transactions to prevent race conditions across multi-node workers.
+- **Differentiated Error Classification**:
+  - **Non-retryable Errors**: Content inspection failures (Green Net) or account credit exhaustion immediately flag the campaign as `Generated` (with fallback image) to avoid infinite retry loops.
+  - **Retryable Errors**: Transient network glitches or API rate-limit throttles preserve `Draft` status for retry on the next cycle.
+
+---
+
+### Phase 3: Production Readiness & Observability
+
+- **Database Index Optimization**:
+  - Added indexes on `Events(ApprovalDeadline, Status)` and `Campaigns(EventId, Status)` to optimize polling query performance.
+- **HTTP Resilience Policies (`Microsoft.Extensions.Http.Resilience`)**:
+  - Typed `HttpClient` registrations for Gemini and DashScope configured with retry, circuit breaker, and timeout policies (`60s` for text, `120s` for images).
+- **Health Checks (`/healthz` / `/db-test`)**:
+  - Active monitoring endpoints verifying database connectivity and external service health.
+- **Distributed Locking Strategy**:
+  - Prepared for multi-container cloud deployments (Postgres lock or Quartz.NET) to prevent duplicate execution across scaled instances.
+
+---
+
+### Phase 4: Security Hardening & Threat Mitigation
+
+- **Tiered Rate Limiting**:
+  - `Global`: 200 req/min
+  - `ReadOnly`: 100 req/min
+  - `AiGeneration`: 10 req/min
+  - `ImageGeneration`: 5 req/min
+  - `BatchGeneration`: 1 req/5min
+- **Prompt Injection Defense**:
+  - Regular expression sanitization (`SanitizeAiOutput`) strips HTML/script tags from AI outputs prior to persistence.
+- **Kestrel & Transport Security**:
+  - 10 MB maximum request payload cap, HSTS enabled for production, and strict CORS policies.
+- **Global Error Standards**:
+  - Centralized `GlobalExceptionHandler` returning RFC 7807 `ProblemDetails` to avoid internal stack trace leakage.
+
+---
+
+## 🗄️ Database Schema (ERD)
+
+The database schema consists of two core entities managed via Entity Framework Core:
 
 ```mermaid
 erDiagram
@@ -474,7 +437,3 @@ flowchart TD
 
 ---
 
-<<<<<<< HEAD
-=======
-
->>>>>>> origin/backend-campaign
